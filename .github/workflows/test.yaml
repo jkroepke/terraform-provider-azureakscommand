@@ -83,3 +83,20 @@ jobs:
           TF_ACC: "1"
         run: go test -v -cover ./internal/provider/
         timeout-minutes: 10
+
+  # The merge rules can require only this job of the workflow. It is skipped, which
+  # counts as passed, unless one of the others fails or is cancelled.
+  fail:
+    name: fail
+    if: ${{ cancelled() || !success() }}
+    needs:
+      - build
+      - generate
+      - test
+    runs-on: ubuntu-slim
+    permissions: {}
+    steps:
+      - name: verify checks passed
+        run: |
+          echo "Some checks have failed!"
+          exit 1
